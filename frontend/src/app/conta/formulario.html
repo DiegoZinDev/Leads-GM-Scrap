@@ -1,61 +1,188 @@
 <section class="auth">
   <div class="authMap" aria-hidden="true" [innerHTML]="mapa"></div>
-  <div class="formBox" [class.perfil-form]="modo() !== 'entrar' && !criada()">
+  <div class="formBox" [class.perfil-form]="modo() === 'perfil' && !criada()" [class.wizard-form]="modo() === 'cadastro' && !criada()">
     <a class="back" href="#inicio">← Início</a>
     @if (criada()) {
       <h1 tabindex="-1">Conta criada</h1>
       <p>Use seu e-mail e sua senha para acessar o UrWork.</p>
       <a class="primary next" href="#entrar">Entrar na conta</a>
     } @else {
-      <h1 tabindex="-1">{{ modo() === 'entrar' ? 'Entrar no UrWork' : modo() === 'cadastro' ? 'Crie sua conta' : 'Complete seu perfil' }}</h1>
+      <h1 tabindex="-1">{{ modo() === 'entrar' ? 'Entrar no UrWork' : modo() === 'cadastro' ? (etapa() === 5 ? 'Verifique seu e-mail' : 'Crie sua conta') : 'Complete seu perfil' }}</h1>
       @if (modo() === 'perfil') { <p>Complete os dados da sua conta para continuar.</p> }
-      <form (submit)="enviar($event)">
+      <form #form [attr.novalidate]="modo() === 'cadastro' ? '' : null"
+        (input)="atualizarValidade(form)" (change)="atualizarValidade(form)" (click)="agendarValidade(form)"
+        (keydown.enter)="aoPressionarEnter($event, form)"
+        (submit)="enviar($event)">
         @if (modo() === 'cadastro') {
-          <label>Nome completo<input name="username" maxlength="80" autocomplete="name" required></label>
-        }
-        @if (modo() !== 'perfil') {
-          <label>E-mail<input name="email" type="email" maxlength="254" [attr.autocomplete]="modo() === 'entrar' ? 'username' : 'email'" required></label>
-          <label>Senha
-            <input name="password" type="password" [attr.maxlength]="modo() === 'cadastro' ? 8 : 128" [attr.pattern]="modo() === 'cadastro' ? regraSenha : null"
-              [attr.autocomplete]="modo() === 'entrar' ? 'current-password' : 'new-password'" [attr.aria-describedby]="modo() === 'cadastro' ? 'regra-senha' : null" required>
-            @if (modo() === 'cadastro') { <small id="regra-senha">Até 8 caracteres, com uma letra maiúscula, um caractere especial e pelo menos dois números.</small> }
-          </label>
-        }
-        @if (modo() !== 'entrar') {
-          <label>CPF<input name="cpf" inputmode="numeric" maxlength="14" pattern="[0-9]{11}|[0-9]{3}\.[0-9]{3}\.[0-9]{3}\-[0-9]{2}" placeholder="000.000.000-00" required></label>
-          <label class="linha-inteira">Para que vai usar o UrWork?
-            <select name="finalidade" #tipo required (change)="finalidade.set(tipo.value)">
-              <option value="">Escolha uma finalidade</option>
-              <option value="FREELANCER">Encontrar clientes como freelancer</option>
-              <option value="EMPRESA">Prospectar clientes para minha empresa</option>
-              <option value="EMPREGO">Procurar vagas de emprego</option>
-            </select>
-          </label>
-          @switch (finalidade()) {
-            @case ('FREELANCER') {
-              <label>Serviço que presta<input name="servico" maxlength="120" required></label>
-              <urwork-locais titulo="Onde pode atender" />
+          <div class="etapa" data-etapa="1" [hidden]="etapa() !== 1" [attr.inert]="etapa() !== 1 ? '' : null">
+            <p class="etapa-convite cascata">Seja bem vindo! Primeiro digite qual seu endereço de email</p>
+            <label class="cascata">E-mail
+              <input name="email" type="email" maxlength="254" autocomplete="email"
+                [attr.aria-invalid]="erroEmail() ? 'true' : null"
+                [attr.aria-describedby]="erroEmail() ? 'erro-email' : null"
+                (input)="erroEmail.set('')" required>
+              @if (erroEmail()) { <small id="erro-email" class="erro-campo" role="alert">{{ erroEmail() }}</small> }
+            </label>
+            <div class="etapa-acoes cascata">
+              <button class="primary" type="button" [disabled]="pendente() || !podeAvancar()" (click)="avancar(form)">{{ pendente() ? 'Verificando…' : 'Próximo' }}</button>
+            </div>
+          </div>
+
+          <div class="etapa" data-etapa="2" [hidden]="etapa() !== 2" [attr.inert]="etapa() !== 2 ? '' : null">
+            <label class="cascata">Nome completo<input name="username" maxlength="80" autocomplete="name" required></label>
+            <label class="cascata">CPF
+              <input name="cpf" inputmode="numeric" maxlength="14" pattern="[0-9]{11}|[0-9]{3}\.[0-9]{3}\.[0-9]{3}-[0-9]{2}" placeholder="000.000.000-00"
+                [attr.aria-invalid]="erroCpf() ? 'true' : null"
+                [attr.aria-describedby]="erroCpf() ? 'erro-cpf' : null"
+                (input)="erroCpf.set('')" required>
+              @if (erroCpf()) { <small id="erro-cpf" class="erro-campo" role="alert">{{ erroCpf() }}</small> }
+            </label>
+            <div class="etapa-acoes cascata">
+              <button class="secondary" type="button" [disabled]="pendente()" (click)="voltar(form)">Voltar</button>
+              <button class="primary" type="button" [disabled]="pendente() || !podeAvancar()" (click)="avancar(form)">{{ pendente() ? 'Verificando…' : 'Próximo' }}</button>
+            </div>
+          </div>
+
+          <div class="etapa" data-etapa="3" [hidden]="etapa() !== 3" [attr.inert]="etapa() !== 3 ? '' : null">
+            <label class="linha-inteira cascata">Para que vai usar o UrWork?
+              <span class="select-wrap">
+                <select name="finalidade" #tipo required (change)="alterarFinalidade(tipo.value, form)">
+                  <option value="" disabled hidden [selected]="!finalidade()">Escolha uma finalidade</option>
+                  <option value="FREELANCER">Encontrar clientes como freelancer</option>
+                  <option value="EMPRESA">Prospectar clientes para minha empresa</option>
+                  <option value="EMPREGO">Procurar vagas de emprego</option>
+                </select>
+                <svg class="select-arrow" aria-hidden="true" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </label>
+            <div class="campos-condicionais">
+              @switch (finalidade()) {
+                @case ('FREELANCER') {
+                  <label>Serviço que presta<input name="servico" maxlength="120" required></label>
+                  <urwork-locais titulo="Onde pode atender" />
+                }
+                @case ('EMPRESA') {
+                  <label>Nome da empresa<input name="empresa" autocomplete="organization" maxlength="120" required></label>
+                  <label>Ramo de atuação<input name="ramo" maxlength="120" required></label>
+                }
+                @case ('EMPREGO') {
+                  <label>Vaga que procura<input name="cargo" maxlength="120" required></label>
+                  <label>Ramo de interesse<input name="ramo" maxlength="120" required></label>
+                  <urwork-locais titulo="Localidade disponível" />
+                  <label>Modalidade de trabalho
+                    <span class="select-wrap">
+                      <select name="modalidade" required>
+                        <option value="" disabled hidden selected>Escolha uma modalidade</option>
+                        <option value="PRESENCIAL">Presencial</option><option value="HIBRIDO">Híbrido</option><option value="REMOTO">Remoto</option>
+                      </select>
+                      <svg class="select-arrow" aria-hidden="true" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                  </label>
+                }
+              }
+            </div>
+            <div class="etapa-acoes cascata">
+              <button class="secondary" type="button" (click)="voltar(form)">Voltar</button>
+              <button class="primary" type="button" [disabled]="!podeAvancar()" (click)="avancar(form)">Próximo</button>
+            </div>
+          </div>
+
+          <div class="etapa" data-etapa="4" [hidden]="etapa() !== 4" [attr.inert]="etapa() !== 4 ? '' : null">
+            <label class="cascata">Senha
+              <input name="password" type="password" maxlength="8" [attr.pattern]="regraSenha"
+                autocomplete="new-password" aria-describedby="regra-senha" required>
+              <small id="regra-senha">Até 8 caracteres, com uma letra maiúscula, um caractere especial e pelo menos dois números.</small>
+            </label>
+            <p id="auth-feedback" role="status" aria-live="polite">{{ mensagem() }}</p>
+            <div class="etapa-acoes cascata">
+              <button class="secondary" type="button" (click)="voltar(form)" [disabled]="pendente()">Voltar</button>
+              <button class="primary" type="submit" [disabled]="pendente() || !podeAvancar()">{{ pendente() ? 'Aguarde…' : 'Criar conta' }}</button>
+            </div>
+          </div>
+
+          <div class="etapa" data-etapa="5" [hidden]="etapa() !== 5" [attr.inert]="etapa() !== 5 ? '' : null">
+            <p class="etapa-convite cascata">Um código de verificação foi enviado para seu Email</p>
+            <p class="email-destino cascata">{{ emailVerificacao() }}</p>
+            <label class="cascata">Código de verificação
+              <input name="codigo" class="input-codigo" type="text" inputmode="numeric" autocomplete="one-time-code"
+                maxlength="4" pattern="[0-9]{4}" placeholder="0000"
+                [value]="codigo()"
+                [disabled]="verificacaoBloqueada()"
+                [attr.aria-invalid]="erroCodigo() ? 'true' : null"
+                [attr.aria-describedby]="erroCodigo() ? 'erro-codigo' : null"
+                (input)="aoDigitarCodigo($event)" required>
+              @if (erroCodigo()) { <small id="erro-codigo" class="erro-campo" role="alert">{{ erroCodigo() }}</small> }
+              @if (avisoReenvio()) { <small class="aviso-campo" role="status" aria-live="polite">{{ avisoReenvio() }}</small> }
+            </label>
+            <div class="etapa-acoes cascata">
+              <button class="secondary" type="button" [disabled]="pendente() || reenviando()" (click)="alterarEmail(form)">Alterar e-mail</button>
+              <button class="primary" type="button" [disabled]="pendente() || reenviando() || verificacaoBloqueada() || codigo().length !== 4" (click)="confirmarCodigo(form)">{{ pendente() ? 'Verificando…' : 'Confirmar código' }}</button>
+            </div>
+            @if (!verificacaoBloqueada() && !reenvioBloqueado()) {
+              <div class="reenvio-box cascata">
+                <button class="plain" type="button" [disabled]="pendente() || reenviando() || cooldown() > 0" (click)="reenviarCodigo(form)">
+                  {{ reenviando() ? 'Reenviando…' : cooldown() > 0 ? 'Reenviar código em ' + cooldown() + 's' : 'Reenviar código' }}
+                </button>
+              </div>
             }
-            @case ('EMPRESA') {
-              <label>Nome da empresa<input name="empresa" autocomplete="organization" maxlength="120" required></label>
-              <label>Ramo de atuação<input name="ramo" maxlength="120" required></label>
-            }
-            @case ('EMPREGO') {
-              <label>Vaga que procura<input name="cargo" maxlength="120" required></label>
-              <label>Ramo de interesse<input name="ramo" maxlength="120" required></label>
-              <urwork-locais titulo="Localidade disponível" />
-              <label>Modalidade de trabalho<select name="modalidade" required>
-                <option value="">Escolha uma modalidade</option>
-                <option value="PRESENCIAL">Presencial</option><option value="HIBRIDO">Híbrido</option><option value="REMOTO">Remoto</option>
-              </select></label>
+          </div>
+        } @else {
+          @if (modo() !== 'perfil') {
+            <label>E-mail<input name="email" type="email" maxlength="254" autocomplete="username" required></label>
+            <label>Senha
+              <input name="password" type="password" maxlength="128" autocomplete="current-password" required>
+            </label>
+          }
+          @if (modo() === 'perfil') {
+            <label>CPF<input name="cpf" inputmode="numeric" maxlength="14" pattern="[0-9]{11}|[0-9]{3}\.[0-9]{3}\.[0-9]{3}-[0-9]{2}" placeholder="000.000.000-00" required></label>
+            <label class="linha-inteira">Para que vai usar o UrWork?
+              <span class="select-wrap">
+                <select name="finalidade" #tipoPerfil required (change)="finalidade.set(tipoPerfil.value)">
+                  <option value="" disabled hidden [selected]="!finalidade()">Escolha uma finalidade</option>
+                  <option value="FREELANCER">Encontrar clientes como freelancer</option>
+                  <option value="EMPRESA">Prospectar clientes para minha empresa</option>
+                  <option value="EMPREGO">Procurar vagas de emprego</option>
+                </select>
+                <svg class="select-arrow" aria-hidden="true" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </label>
+            @switch (finalidade()) {
+              @case ('FREELANCER') {
+                <label>Serviço que presta<input name="servico" maxlength="120" required></label>
+                <urwork-locais titulo="Onde pode atender" />
+              }
+              @case ('EMPRESA') {
+                <label>Nome da empresa<input name="empresa" autocomplete="organization" maxlength="120" required></label>
+                <label>Ramo de atuação<input name="ramo" maxlength="120" required></label>
+              }
+              @case ('EMPREGO') {
+                <label>Vaga que procura<input name="cargo" maxlength="120" required></label>
+                <label>Ramo de interesse<input name="ramo" maxlength="120" required></label>
+                <urwork-locais titulo="Localidade disponível" />
+                <label>Modalidade de trabalho
+                  <span class="select-wrap">
+                    <select name="modalidade" required>
+                      <option value="" disabled hidden selected>Escolha uma modalidade</option>
+                      <option value="PRESENCIAL">Presencial</option><option value="HIBRIDO">Híbrido</option><option value="REMOTO">Remoto</option>
+                    </select>
+                    <svg class="select-arrow" aria-hidden="true" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                </label>
+              }
             }
           }
+          <p id="auth-feedback" role="status" aria-live="polite">{{ mensagem() }}</p>
+          <button class="primary" [disabled]="pendente()">{{ pendente() ? 'Aguarde…' : modo() === 'entrar' ? 'Entrar' : 'Salvar perfil' }}</button>
         }
-        <p id="auth-feedback" role="status">{{ mensagem() }}</p>
-        <button class="primary" [disabled]="pendente()">{{ pendente() ? 'Aguarde…' : modo() === 'entrar' ? 'Entrar' : modo() === 'cadastro' ? 'Criar conta' : 'Salvar perfil' }}</button>
       </form>
       @if (modo() !== 'perfil') {
-        <div class="authLinks"><a [href]="modo() === 'entrar' ? '#cadastro' : '#entrar'">{{ modo() === 'entrar' ? 'Criar uma conta' : 'Já tenho uma conta' }}</a></div>
+        <div class="authLinks">
+          @if (modo() === 'entrar') {
+            <a href="#cadastro">Criar uma conta</a>
+          } @else {
+            <span>Já possui uma conta? <a href="#entrar">Sign In</a></span>
+          }
+        </div>
       }
     }
   </div>

@@ -1,0 +1,48 @@
+<section class="work operacao">
+  <h1 tabindex="-1">Nova prospecção</h1>
+  <div class="grade-prospeccao">
+    <form (submit)="gerar($event)">
+      <fieldset [disabled]="!pronto() || enviando() || execucao()?.estado === 'EM_ANDAMENTO'">
+        <legend>Critérios da busca</legend>
+        <fieldset class="tipos-busca"><legend>O que você procura?</legend>
+          <label><input type="radio" name="tipo" value="LEADS" [checked]="tipo() === 'LEADS'" (change)="tipo.set('LEADS')">Leads</label>
+          <label><input type="radio" name="tipo" value="VAGAS" [checked]="tipo() === 'VAGAS'" (change)="tipo.set('VAGAS')">Vagas</label>
+        </fieldset>
+        <label>{{ tipo() === 'VAGAS' ? 'Nicho (opcional)' : 'Nicho' }}<input name="nicho" [required]="tipo() === 'LEADS'" maxlength="120" [value]="criteriosRecuperados?.nicho ?? ''"></label>
+        <urwork-locais [titulo]="tipo() === 'VAGAS' ? 'Município brasileiro (opcional)' : 'Região'" [unico]="true" [opcional]="tipo() === 'VAGAS'" />
+        <label>{{ tipo() === 'VAGAS' ? 'Meta de vagas' : 'Meta de leads' }}<input name="meta" type="number" min="1" max="2147483647" step="1" [value]="criteriosRecuperados?.meta ?? ''" required></label>
+        @if (tipo() === 'VAGAS') { <urwork-form-vagas [inicial]="criteriosRecuperados?.vagas" /> }
+        @else { <urwork-conexoes /> }
+        <label class="opcao-pdf"><input type="checkbox" #pdf [checked]="gerarPdf()" (change)="gerarPdf.set(pdf.checked)">Gerar relatório em PDF</label>
+        @if (gerarPdf()) {
+          <label>Título do relatório<input #titulo name="tituloPdf" required maxlength="100" [value]="tituloPdf()" (input)="tituloPdf.set(titulo.value)"></label>
+        }
+        <button class="primary" type="submit" [disabled]="conexoes()?.consultando() || conexoes()?.alterando() || formVagas()?.enviando()">{{ enviando() ? 'Enviando…' : 'Gerar prospecção' }}</button>
+      </fieldset>
+      @if (erro()) { <p role="alert">{{ erro() }}</p> }
+      @if (!pronto() && !carregando()) { <button class="secondary" type="button" (click)="recuperar()">Atualizar execuções</button> }
+    </form>
+    <aside aria-labelledby="titulo-progresso">
+      <h2 id="titulo-progresso">Progresso da coleta</h2>
+      <div role="status">
+        @if (carregando()) { <p>Consultando execuções…</p> }
+        @else if (execucao(); as e) {
+          <p>{{ e.tipo === 'VAGAS' ? 'Vagas' : 'Leads' }} @if (e.nicho) { · {{ e.nicho }} } @if (e.regiao) { · {{ e.regiao }} } · Execução #{{ e.id }}</p>
+          <strong>{{ e.total }} de {{ e.meta }} {{ e.tipo === 'VAGAS' ? 'vagas qualificadas' : 'qualificados' }} · {{ percentual(e.total, e.meta) }}% da meta</strong>
+          <progress [value]="e.total" [max]="e.meta" [attr.aria-label]="e.tipo === 'VAGAS' ? 'Meta de vagas qualificadas' : 'Meta de leads qualificados'"></progress>
+          @if (e.estado === 'INTERROMPIDA') { <p>Coleta interrompida. Os resultados já coletados estão em Buscas.</p> }
+          @else if (e.estado === 'CONCLUIDA') {
+            <p>{{ e.total < e.meta ? 'Fontes esgotadas antes de atingir a meta.' : 'Coleta concluída. Meta atingida.' }}</p>
+          } @else { <p>{{ reconectando() ? 'Reconectando ao progresso…' : 'Coleta em andamento.' }}</p> }
+          @switch (e.estadoPdf) {
+            @case ('PENDENTE') { <p>PDF pendente · {{ e.tituloPdf }}</p> }
+            @case ('DISPONIVEL') { <p>PDF disponível · <a class="back" href="#relatorios">Abrir Relatórios</a></p> }
+            @case ('FALHOU') { <p>O PDF não foi gerado. Os resultados coletados continuam em Buscas.</p> }
+            @case ('SEM_PDF') { <p>Sem relatório em PDF.</p> }
+          }
+        } @else if (pronto()) { <p>O progresso aparece aqui quando você inicia uma coleta.</p> }
+      </div>
+      @if (execucao(); as e) { <a class="back" [href]="e.tipo === 'VAGAS' ? '#buscas/vagas' : '#buscas'">Ver {{ e.tipo === 'VAGAS' ? 'vagas' : 'leads' }} em Buscas</a> }
+    </aside>
+  </div>
+</section>

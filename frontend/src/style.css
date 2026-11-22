@@ -134,3 +134,121 @@
 .local { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(210px,100%),1fr)); gap: 12px; margin-bottom: 12px; }
 .locais .plain { padding: 8px 0; text-align: left; }
 .locais .plain:disabled { opacity: .6; }
+.operacao { max-width: 1240px; }
+.grade-prospeccao { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: clamp(24px,6vw,92px); margin-top: 32px; align-items: start; }
+.grade-prospeccao form, .grade-prospeccao fieldset { margin: 0; }
+.grade-prospeccao fieldset { display: grid; gap: 18px; min-width: 0; border: 0; padding: 0; }
+.grade-prospeccao form > fieldset > legend, .operacao h2 { font: 650 1.6rem/1.2 'Space Grotesk Variable',sans-serif; }
+.grade-prospeccao form > fieldset > legend { margin-bottom: 20px; padding: 0; }
+.grade-prospeccao .primary { justify-self: start; }
+.grade-prospeccao form > fieldset:disabled { opacity: .72; }
+.grade-prospeccao aside { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: clamp(20px,3vw,32px); overflow-wrap: anywhere; }
+.grade-prospeccao aside p { margin: 12px 0; color: var(--soft); }
+.grade-prospeccao aside strong { display: block; margin-top: 20px; font-variant-numeric: tabular-nums; }
+.grade-prospeccao progress { width: 100%; accent-color: var(--acid); }
+.cabecalho-leads { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; margin: 32px 0 16px; }
+.cabecalho-leads h2 { margin-right: auto; }
+.cabecalho-leads label { min-width: 0; max-width: 100%; }
+.operacao select { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--control-border); border-radius: 6px; padding: 10px; max-width: 100%; }
+.operacao select:focus-visible { outline: 3px solid #a586fa; outline-offset: 4px; }
+.registro-lead { display: grid; grid-template-columns: 2fr 1fr auto; gap: 20px; padding: 22px 0; border-top: 1px solid var(--line); align-items: center; overflow-wrap: anywhere; }
+.registro-lead h3 { font-size: 1.35rem; margin-bottom: 6px; }
+.registro-lead small { color: var(--soft); }
+.operacao .back { text-decoration: underline; text-underline-offset: 3px; }
+@media(max-width:760px) {
+  .grade-prospeccao, .registro-lead { grid-template-columns: minmax(0,1fr); }
+  .registro-lead { gap: 10px; }
+  .cabecalho-leads h2 { width: 100%; }
+  .bar:has(nav) .account { margin-left: auto; }
+}
+.opcao-pdf { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.opcao-pdf input { width: 18px; height: 18px; margin: 0; accent-color: var(--acid); }
+.semana-relatorios { margin-block: 32px; }
+.semana-relatorios h2 { margin-bottom: 16px; }
+.documento { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding-block: 20px; }
+.documento h3 { overflow-wrap: anywhere; font-size: 1.3rem; }
+.documento p { margin-top: 6px; color: var(--soft); }
+.relatorios > button { margin-top: 16px; }
+.grade-prospeccao .sociais { gap: 12px; margin-block: 8px 20px; }
+.sociais legend { font-weight: 650; margin-bottom: 10px; }
+.sociais small, .rede-social span { color: var(--soft); }
+.rede-social { border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.rede-social > div { flex: 1 1 150px; }
+.rede-social span { display: block; font-size: .88rem; }
+.atualizar-redes { justify-self: start; padding: 4px 0; }
+.registro-lead details { margin-top: 8px; }
+.registro-lead summary { cursor: pointer; }
+.registro-lead dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: .9rem; }
+.registro-lead dd { margin: 0; }
+.grade-prospeccao .tipos-busca { display: flex; flex-wrap: wrap; gap: 18px; }
+.tipos-busca label { display: inline-flex; align-items: center; gap: 8px; }
+.tipos-busca input { width: 18px; height: 18px; margin: 0; accent-color: var(--acid); }
+.grade-prospeccao .criterios-vagas { grid-template-columns: repeat(2,minmax(0,1fr)); margin-bottom: 24px; border-top: 1px solid var(--line); padding-top: 12px; }
+.criterios-vagas .inteiro { grid-column: 1/-1; }
+.criterios-vagas legend { font-weight: 650; padding-right: 12px; }
+.criterios-vagas input,.criterios-vagas select { min-width: 0; width: 100%; }
+.criterios-vagas small { color: var(--soft); }
+.abas-busca { margin-right: auto; font-weight: 650; gap: 20px; }
+.links-vaga { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.registro-vaga details p { white-space: pre-line; }
+@media(max-width:600px) {
+  .grade-prospeccao .criterios-vagas { grid-template-columns: minmax(0,1fr); }
+  .cabecalho-leads .abas-busca { width: 100%; }
+}
+.auth { grid-template-columns: minmax(400px, 38%) 1fr; align-items: stretch; padding: 0; background: #191420; overflow: visible; overflow-x: clip; }
+.authMap { grid-column: 2; grid-row: 1; position: sticky; top: 0; inset: auto; height: calc(100dvh - 76px); max-height: calc(100dvh - 76px); align-self: start; overflow: hidden; opacity: .82; pointer-events: none; }
+.authMap svg { width: 100%; height: 100%; display: block; }
+.formBox, .formBox.perfil-form { grid-column: 1; grid-row: 1; z-index: 1; display: flex; flex-direction: column; justify-content: center; max-width: none; min-height: 100%; padding: clamp(24px, 3vw, 40px); background: var(--bg); border: 0; border-right: 1px solid var(--line); border-radius: 0 18px 18px 0; font-size: 14.5px; }
+.formBox h1 { margin: 16px 0 8px; font-size: clamp(26px, 2.2vw, 32px); }
+.formBox .back { font-size: 14px; }
+.formBox form { gap: 14px; margin: 16px 0; }
+.formBox label { gap: 6px; font-size: 14px; }
+.formBox input, .formBox select { padding: 9px 12px; font-size: 14.5px; }
+.formBox .primary, .formBox .secondary { min-height: 40px; padding: 8px 16px; font-size: 14.5px; }
+.formBox #regra-senha { font-size: 12.5px; color: var(--soft); line-height: 1.4; }
+.etapa { display: grid; gap: 14px; }
+.etapa[hidden] { display: none; }
+.etapa-convite { font-size: 14px; color: var(--soft); line-height: 1.45; margin-bottom: 2px; }
+.campos-condicionais { display: grid; gap: 14px; animation: none; transition: none; }
+.campos-condicionais:empty { display: none; }
+.etapa-acoes { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+.etapa-acoes .primary { margin-left: auto; }
+.etapa-acoes .primary:only-child { margin-left: 0; width: 100%; }
+.etapa-acoes button:disabled { opacity: .45; cursor: not-allowed; }
+.erro-campo { font-size: 12.5px; line-height: 1.35; color: #efb9ff; }
+.aviso-campo { font-size: 12.5px; line-height: 1.35; color: var(--acid); }
+.email-destino { font-size: 14px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; margin-top: -6px; }
+.formBox .input-codigo { text-align: center; font-size: 20px; font-weight: 650; letter-spacing: .45em; padding-left: calc(12px + .45em); font-variant-numeric: tabular-nums; }
+.reenvio-box { display: flex; justify-content: flex-start; font-size: 13.5px; }
+.reenvio-box .plain { padding: 4px 0; text-decoration: underline; text-underline-offset: 4px; font-variant-numeric: tabular-nums; }
+.reenvio-box .plain:disabled { opacity: .55; cursor: not-allowed; text-decoration: none; }
+.formBox input[aria-invalid="true"] { border-color: #efb9ff; }
+.light .erro-campo { color: #9b1c48; }
+.light .formBox input[aria-invalid="true"] { border-color: #9b1c48; }
+@media (prefers-reduced-motion: no-preference) {
+  .etapa:not([hidden]) > .cascata { animation: etapa-cascata .32s cubic-bezier(.22, 1, .36, 1) both; }
+  .etapa:not([hidden]) > .cascata:nth-child(2) { animation-delay: 55ms; }
+  .etapa:not([hidden]) > .cascata:nth-child(3) { animation-delay: 110ms; }
+  .etapa:not([hidden]) > .cascata:nth-child(4) { animation-delay: 165ms; }
+  .etapa:not([hidden]) > .cascata:nth-child(5) { animation-delay: 210ms; }
+}
+@keyframes etapa-cascata {
+  from { opacity: 0; transform: translateX(-16px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.select-wrap { position: relative; display: block; width: 100%; }
+.formBox select { appearance: none; -webkit-appearance: none; padding-right: 38px; color-scheme: dark; }
+.light .formBox select { color-scheme: light; }
+.formBox select option { background: var(--bg); color: var(--text); }
+.select-arrow { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--text); pointer-events: none; transition: color .15s ease; }
+.select-wrap:focus-within .select-arrow { color: var(--acid); }
+.authLinks { font-size: 13.5px; }
+.authLinks span { color: var(--soft); }
+.authLinks a { text-underline-offset: 4px; }
+.authLinks a:hover { text-decoration: underline; }
+@media (max-width: 760px) {
+  .auth { grid-template-columns: 1fr; padding: 0; background: var(--bg); }
+  .authMap { display: none; }
+  .formBox, .formBox.perfil-form { padding: 24px 18px; border-right: 0; border-radius: 0; justify-content: flex-start; }
+  .formBox .primary, .formBox .secondary { min-height: 44px; }
+}
