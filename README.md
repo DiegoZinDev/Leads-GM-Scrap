@@ -5,7 +5,7 @@ O UrWork oferece cadastro por perfil, login e prospecção de empresas. O operad
 | Para trabalhar em | Comece por |
 |---|---|
 | Telas e navegação | [Início](frontend/src/app/inicio), [formulários e sessão](frontend/src/app/conta) e [navegação](frontend/src/app/app.ts) |
-| API e banco | [Contas](backend/src/main/java/br/com/urwork/contas), [dados locais](backend/src/main/java/br/com/urwork/dados) e [esquema SQLite](backend/src/main/resources/schema.sql) |
+| API e banco | [controladores](backend/src/main/java/br/com/urwork/controller), [repositórios](backend/src/main/java/br/com/urwork/repository) e [esquema SQLite](backend/src/main/resources/schema.sql) |
 | Coleta, qualificação e exportação | [main.py](main.py) abre o [menu do terminal](engine/cli.py), que usa a [coleta por lotes](engine/prospeccao.py) |
 | Requisitos, entregas e diretórios | [Produto aprovado](PRODUCT.md), [arquitetura e etapas](docs/arquitetura.md) e [inventário de limpeza](docs/relatorio-de-limpeza.md) |
 

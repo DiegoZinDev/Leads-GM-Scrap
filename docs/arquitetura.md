@@ -103,8 +103,13 @@ O backend grava cada lead antes de contá-lo no snapshot. Na consulta geral, res
 |---|---|
 | `frontend/src/app/inicio/` | Página inicial, mapa e ondas. |
 | `frontend/src/app/conta/` | Cadastro, login, conclusão do perfil e consulta de sessão. A navegação fica em `app.ts`. |
-| `backend/src/main/java/br/com/urwork/contas/` | Autenticação, validação de CPF, perfis e migração do esquema anterior. |
-| `backend/src/main/java/br/com/urwork/dados/` | Resolução do caminho do banco e importação de instalações antigas. |
+| `backend/src/main/java/br/com/urwork/UrWorkApplication.java` | Ponto de entrada da aplicação Spring Boot. |
+| `backend/src/main/java/br/com/urwork/config/` | Configuração de segurança, banco local e migração. |
+| `backend/src/main/java/br/com/urwork/controller/` | Rotas REST de contas, prospecção, relatórios, conexões e currículo. |
+| `backend/src/main/java/br/com/urwork/dto/` | Contratos de entrada e saída da API e da ponte com Python. |
+| `backend/src/main/java/br/com/urwork/entity/` | Entidades e registros persistidos no SQLite. |
+| `backend/src/main/java/br/com/urwork/repository/` | Acesso ao SQLite por JPA e SQL parametrizado. |
+| `backend/src/main/java/br/com/urwork/service/` | Regras de negócio, validações e integrações. |
 | `dtb/UrWork.db` | SQLite ativo da instalação. O Git ignora este diretório. |
 | `engine/` | Configuração, coleta com Playwright, qualificação e exportação. A varredura por lotes está em `prospeccao.py`; o menu em `cli.py`. |
 | `Planilhas/` e `perfil_navegador/` | Histórico, PDFs e sessões locais utilizados pelo terminal. |
