@@ -23,7 +23,8 @@ class Seguranca {
 
     @Bean SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         return http.authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/auth/csrf", "/api/auth/cadastro", "/api/auth/login").permitAll()
+                .requestMatchers("/api/auth/csrf", "/api/auth/cadastro", "/api/auth/disponibilidade", "/api/auth/login",
+                    "/api/auth/verificar-email", "/api/auth/reenviar-codigo").permitAll()
                 .requestMatchers("/api/**").authenticated().anyRequest().permitAll())
             .requestCache(cache -> cache.disable())
             .exceptionHandling(errors -> errors.authenticationEntryPoint((req,res,ex) -> res.setStatus(401)))

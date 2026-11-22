@@ -29,7 +29,7 @@ class CurriculoController {
             var raiz = MotorPython.raizProjeto();
             var comando = new ProcessBuilder(MotorPython.interpretador(raiz),"-m","engine.curriculo",tipo)
                 .directory(raiz.toFile()).redirectError(ProcessBuilder.Redirect.DISCARD);
-            comando.environment().keySet().removeIf(k -> k.regionMatches(true,0,"URWORK_META_",0,12));
+            MotorPython.removerCredenciais(comando);
             Process processo = comando.start();
             try {
                 // O leitor consome toda a entrada antes de abrir o documento.

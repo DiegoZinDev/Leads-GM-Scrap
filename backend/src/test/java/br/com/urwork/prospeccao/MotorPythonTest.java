@@ -9,6 +9,19 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class MotorPythonTest {
+    @Test void ambienteDoPythonExcluiCredenciaisDoBackend() {
+        var processo = new ProcessBuilder();
+        var ambiente = processo.environment();
+        var credenciais = List.of("spring_mail_password", "SPRING_MAIL_USERNAME", "URWORK_SMTP_FROM", "URWORK_META_CHAVE");
+        credenciais.forEach(nome -> ambiente.put(nome, "sintetico"));
+        ambiente.put("PYTHONIOENCODING", "utf-8");
+
+        MotorPython.removerCredenciais(processo);
+
+        credenciais.forEach(nome -> assertFalse(ambiente.containsKey(nome)));
+        assertEquals("utf-8", ambiente.get("PYTHONIOENCODING"));
+    }
+
     private MotorPython motor(String... argumentos) {
         var cmd = new ArrayList<>(List.of("-m", "engine.tests.worker_controlado"));
         cmd.addAll(List.of(argumentos));

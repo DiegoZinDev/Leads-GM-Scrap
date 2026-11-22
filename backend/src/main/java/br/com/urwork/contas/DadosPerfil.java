@@ -44,7 +44,7 @@ record DadosPerfil(@NotBlank String cpf, @NotBlank String finalidade,
         return valor.strip();
     }
 
-    private static String validarCpf(String entrada) {
+    static String validarCpf(String entrada) {
         if (!entrada.matches("[0-9]{11}|[0-9]{3}\\.[0-9]{3}\\.[0-9]{3}-[0-9]{2}")) throw invalido();
         String cpf = entrada.replace(".", "").replace("-", "");
         if (cpf.chars().distinct().count() == 1) throw invalido();

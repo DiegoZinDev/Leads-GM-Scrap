@@ -58,11 +58,19 @@ public class MotorPython {
         return System.getenv().getOrDefault("URWORK_PYTHON", python.toString());
     }
 
+    static void removerCredenciais(ProcessBuilder processo) {
+        processo.environment().keySet().removeIf(nome -> {
+            String chave = nome.toUpperCase(java.util.Locale.ROOT);
+            return chave.startsWith("URWORK_META_") || chave.startsWith("SPRING_MAIL_")
+                    || chave.startsWith("URWORK_SMTP_");
+        });
+    }
+
     public int executar(Pedido pedido, Consumer<JsonNode> receber) throws IOException, InterruptedException {
         if (!ocupado.compareAndSet(false, true)) throw new IllegalStateException("Motor ocupado.");
         try {
             var builder = new ProcessBuilder(comando).directory(raiz.toFile());
-            builder.environment().keySet().removeIf(k -> k.regionMatches(true,0,"URWORK_META_",0,12));
+            removerCredenciais(builder);
             builder.environment().put("PYTHONIOENCODING", "utf-8");
             builder.redirectError(ProcessBuilder.Redirect.DISCARD);
             final Process processo;
