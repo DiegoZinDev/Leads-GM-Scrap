@@ -22,7 +22,28 @@ npm --prefix frontend run build
 java -jar backend/target/urwork-0.1.0.jar
 ```
 
-Abra o [site local](http://localhost:8090). O JAR serve o Angular e a API na mesma origem. O cadastro ocorre em etapas: primeiro valida disponibilidade de e-mail e CPF (`/api/auth/disponibilidade`), depois recebe nome completo, e-mail, CPF, senha e os dados da finalidade escolhida (`/api/auth/cadastro`) e confirma o e-mail por código OTP (`/api/auth/verificar-email`, com reenvio em `/api/auth/reenviar-codigo`). O envio do OTP usa SMTP configurável via `.env` na raiz (`URWORK_SMTP_FROM` e propriedades `spring.mail.*`), carregado automaticamente por `AmbienteProjeto` em `config`. Entre por e-mail e senha para abrir **Minha conta**. Quem já tinha cadastro completa o CPF e o perfil após entrar com a senha que usava.
+Abra o [site local](http://localhost:8090). O JAR serve o Angular e a API na mesma origem. O cadastro ocorre em 4 etapas (e-mail; nome completo e CPF; finalidade e campos condicionais; senha): primeiro valida disponibilidade de e-mail e CPF (`/api/auth/disponibilidade`), depois cria a pendência (`/api/auth/cadastro`) e envia um código OTP de 4 dígitos por e-mail (`/api/auth/verificar-email`, com reenvio em `/api/auth/reenviar-codigo` após 60s, até 5 reenvios, expiração em 10 minutos, bloqueio após 5 tentativas incorretas e opção **Alterar e-mail** para voltar à etapa 1).
+
+O envio do OTP usa SMTP configurável via `.env` na raiz (carregado automaticamente por `AmbienteProjeto`, seja executando da raiz ou de `backend/`). Para envio via Gmail, configure `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` e `URWORK_SMTP_FROM`. Exemplo simples de `.env` (sem senha e sem aspas):
+
+```env
+SPRING_MAIL_HOST=smtp.gmail.com
+SPRING_MAIL_PORT=587
+SPRING_MAIL_USERNAME=seu-email@gmail.com
+SPRING_MAIL_PASSWORD=
+URWORK_SMTP_FROM=seu-email@gmail.com
+```
+
+Classificação de dados e segredos:
+
+- **Segredos**: credenciais SMTP e credenciais/segredos da Meta.
+- **Hashes PBKDF2**: senha da conta e código OTP de verificação.
+- **Cifrado**: token Meta armazenado de forma cifrada.
+- **Texto em claro no SQLite**: CPF e e-mail.
+- **Tokens**: tokens de sessão e CSRF.
+- **Isolamento**: subprocessos Python filtram variáveis SMTP e Meta do ambiente.
+
+Entre por e-mail e senha para abrir **Minha conta**. Quem já tinha cadastro completa o CPF e o perfil após entrar com a senha que usava.
 
 O backend escuta em `127.0.0.1:8090`. O SQLite da instalação fica em **`dtb/UrWork.db`**. Use a raiz como diretório de execução. Para escolher outro banco, defina `URWORK_DB_PATH` com um caminho absoluto antes de iniciar. `ZIN_DB_PATH` continua aceito quando a variável nova está ausente. Os caminhos antigos e a política de migração estão na [arquitetura](docs/arquitetura.md).
 

@@ -16,4 +16,5 @@ sessao_navegador/
 __pycache__/
 *.pyc
 .env
+.idea/
 ~$*.docx
